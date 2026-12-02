@@ -466,6 +466,10 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
     return this.$typedGetters['qidiBox/getBusy']
   }
 
+  get externalUnload (): boolean {
+    return this.$typedGetters['qidiBox/getExternalUnload']
+  }
+
   get mappingLocked (): boolean {
     return this.$typedGetters['qidiBox/getMappingLocked']
   }
@@ -664,9 +668,10 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
   // Filament at the inlet allows Eject and Load; the slot that last loaded, with filament at the hub, allows
   // Unload instead of Load. Filament stranded between the hub and the toolhead allows Unload and Eject even while a
   // failed flow is paused, for the slot at the hub when the card can tell, as Valve Oil refuses any other.
-  // The external spool has no Box controls.
+  // The external spool has no Box controls, except Unload of filament at the toolhead while the hub is clear.
   actionDisabled (action: number): boolean {
-    if (this.strandedRecovery && action !== LOAD && !this.currentExternal && this.current.present) {
+    if (this.currentExternal) return action !== UNLOAD || !this.externalUnload
+    if (this.strandedRecovery && action !== LOAD && this.current.present) {
       return this.strandedSlot != null && this.strandedSlot !== this.current.index
     }
     if (this.slotControlsDisabled) return true
@@ -689,8 +694,10 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
       return
     }
 
-    // COLD=1 is refused during a print, where the nozzle is heated for the print anyway.
-    const cold = action !== LOAD && this.canCut && this.$typedState.printer.printer.print_stats?.state !== 'paused'
+    // COLD=1 is refused during a print, where the nozzle is heated for the print anyway. The external spool's unload
+    // always heats.
+    const cold = action !== LOAD && !this.currentExternal && this.canCut &&
+      this.$typedState.printer.printer.print_stats?.state !== 'paused'
 
     this.sendGcode(`${COMMANDS[action]} SLOT=${index}${cold ? ' COLD=1' : ''}`)
   }

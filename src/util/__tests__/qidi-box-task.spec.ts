@@ -1,5 +1,6 @@
 import { qidiBoxSlots } from '../qidi-box'
 import {
+  qidiBoxExternalAtToolhead,
   qidiBoxHubSlot,
   qidiBoxLastError,
   qidiBoxLoadedSlot,
@@ -199,6 +200,21 @@ describe('qidiBoxStranded', () => {
     ['a print is paused', { hub: 0, printState: 'paused' }]
   ])('is not stranded when %s', (_, overrides) => {
     expect(qidiBoxStranded(printer(overrides))).toBe(false)
+  })
+})
+
+describe('qidiBoxExternalAtToolhead', () => {
+  it('reads filament at the toolhead with the hub clear as the external spool\'s, whatever QIDI last loaded', () => {
+    expect(qidiBoxExternalAtToolhead(printer({ hub: 1, toolhead: true, lastLoadSlot: 'slot1' }))).toBe(true)
+  })
+
+  it.each([
+    ['filament is at the hub', { hub: 0, toolhead: true }],
+    ['the toolhead sees nothing', { hub: 1, toolhead: false }],
+    ['printing', { hub: 1, toolhead: true, printState: 'printing' }],
+    ['a print is paused', { hub: 1, toolhead: true, printState: 'paused' }]
+  ])('doesn\'t when %s', (_, overrides) => {
+    expect(qidiBoxExternalAtToolhead(printer(overrides))).toBe(false)
   })
 })
 
