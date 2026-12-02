@@ -11,6 +11,7 @@ import {
   type QidiBoxToolButton
 } from '@/util/qidi-box'
 import {
+  qidiBoxExternalAtToolhead,
   qidiBoxHubSensor,
   qidiBoxHubSlot,
   qidiBoxLastError,
@@ -161,6 +162,14 @@ export const getters = {
     return rootGetters['printer/getKlippyReady'] &&
       getters.getHasController &&
       qidiBoxStrandedRecovery(rootState.printer.printer)
+  },
+
+  // With a Box connected, the external spool unloads filament at the toolhead while the hub is clear, outside a print.
+  getExternalUnload: (state, getters, rootState): boolean => {
+    return getters.getHasController &&
+      getters.getBoxCount > 0 &&
+      !getters.getMappingLocked &&
+      qidiBoxExternalAtToolhead(rootState.printer.printer)
   },
 
   // Like VO_RESET_TOOL_MAPPINGS, mappings change only while idle, so a paused print keeps its recovery state.
