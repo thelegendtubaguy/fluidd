@@ -1,4 +1,5 @@
 <template>
+  <!-- Saved dashboards hold the card under its layout ID, vo-screen-card, so the ID stays when routes are renamed. -->
   <collapsable-card
     :title="$t('app.qidi_screen.title.printer_screen')"
     icon="$screenshot"
