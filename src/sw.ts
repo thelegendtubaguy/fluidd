@@ -52,7 +52,10 @@ const denylist = import.meta.env.DEV
   : [
       /\/websocket/,
       /\/(printer|api|access|machine|server)\//,
-      /\/webcam[2-4]?\//
+      /\/webcam[2-4]?\//,
+      // Valve Oil's own pages at the host's root (Valve Oil UI, the Printer screen, add-ons). Browsers only install
+      // this worker over HTTPS, where it would otherwise answer them with Fluidd's index.html.
+      /^\/(valve-oil|vo-[a-z-]+|tltg-[a-z-]+)([/?]|$)/
     ]
 
 const allowlist = import.meta.env.DEV
