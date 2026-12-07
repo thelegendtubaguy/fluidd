@@ -8,6 +8,7 @@ import { v4 as uuidv4 } from 'uuid'
 import type { AppUser } from '@/store/auth/types'
 import downloadUrl from '@/util/download-url'
 import { SocketActions } from '@/api/socketActions'
+import thumbnailFolder from '@/util/thumbnail-folder'
 
 type AxiosRequestConfigForReturnType<T = unknown, D = unknown> = AxiosRequestConfig<D> & (
   T extends string
@@ -44,11 +45,9 @@ export default class FilesMixin extends Vue {
       const thumb = file.thumbnails.reduce((a, b) => (a.size > b.size) === large ? a : b)
 
       if (thumb.relative_path) {
-        const filepath = path ? `${root}/${path}` : root
-
         return {
           ...thumb,
-          url: this.createFileUrl(thumb.relative_path, filepath, date)
+          url: this.createFileUrl(thumb.relative_path, thumbnailFolder(root, path, thumb.relative_path), date)
         }
       }
     }
