@@ -360,6 +360,8 @@ import { Waits } from '@/globals'
 import QidiBoxMixin from '@/mixins/qidiBox'
 import {
   QIDI_BOX_EXTERNAL_SLOT,
+  qidiBoxHeatEndTime,
+  qidiBoxHeatLeft,
   qidiBoxReloadGroups,
   qidiBoxSlotLabel,
   type QidiBoxClimate,
@@ -385,6 +387,8 @@ const CUT_COMMAND = 'VO_CUT_FILAMENT'
 // Valve Oil writes a filament to a Box spool's RFID tag on a USB Box running its Box firmware.
 const WRITE_TAG_COMMAND = 'VO_BOX_RFID_WRITE'
 const JOG_DISTANCE = 10
+// How often the card counts down a Box's heat timer, in milliseconds. It shows whole minutes.
+const HEAT_TICK = 10000
 
 @Component({
   components: {
@@ -407,6 +411,8 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
   writingTag = false
   mapping = false
   settings = false
+  now = Date.now()
+  heatTick: ReturnType<typeof setInterval> | undefined = undefined
 
   get boxCount (): number {
     return this.$typedGetters['qidiBox/getBoxCount']
@@ -460,6 +466,16 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
 
   get climates (): Record<number, QidiBoxClimate> {
     return Object.fromEntries(Array.from({ length: this.boxCount }, (_, i) => [i + 1, this.climate(i + 1)]))
+  }
+
+  get heatEndTimes (): (number | null)[] {
+    const heat = this.$typedState.printer.printer.vo_box_heat
+
+    return Array.from({ length: this.boxCount }, (_, i) => qidiBoxHeatEndTime(heat, i + 1))
+  }
+
+  get heatTiming (): boolean {
+    return this.heatEndTimes.some(end => end != null)
   }
 
   get busy (): boolean {
@@ -650,8 +666,21 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
     if (this.klippyReady) this.loadQidiBoxFilaments()
   }
 
+  // Count down only while a Box has a heat timer.
+  @Watch('heatEndTimes')
+  @Watch('heatTiming', { immediate: true })
+  onHeatTimingChanged () {
+    this.now = Date.now()
+    clearInterval(this.heatTick)
+    this.heatTick = this.heatTiming ? setInterval(() => { this.now = Date.now() }, HEAT_TICK) : undefined
+  }
+
   created () {
     if (this.loadedSlot != null) this.selected = this.loadedSlot
+  }
+
+  beforeDestroy () {
+    clearInterval(this.heatTick)
   }
 
   climate (box: number): QidiBoxClimate {
@@ -661,7 +690,8 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
     return {
       humidity: sensor?.humidity != null ? Math.round(sensor.humidity) : null,
       temperature: sensor?.temperature != null ? Math.round(sensor.temperature) : null,
-      target: target != null && target > 0 ? Math.round(target) : null
+      target: target != null && target > 0 ? Math.round(target) : null,
+      heatLeft: qidiBoxHeatLeft(this.heatEndTimes[box - 1] ?? null, this.now)
     }
   }
 

@@ -37,11 +37,13 @@ export interface QidiBoxReloadGroup {
 
 export type QidiBoxReloadGroups = Record<number, QidiBoxReloadGroup>
 
-// A Box's aht20_f humidity and temperature, and its heater_generic target while drying.
+// A Box's aht20_f humidity and temperature, its heater_generic target while it heats, and the seconds left on
+// Valve Oil's heat timer for it.
 export interface QidiBoxClimate {
   humidity: number | null;
   temperature: number | null;
   target: number | null;
+  heatLeft: number | null;
 }
 
 export interface QidiBoxTool {
@@ -342,3 +344,29 @@ export const qidiBoxSettingGcode = (variable: string, value: boolean, rfidViaCon
   variable === 'auto_read_rfid' && rfidViaController
     ? `SET_ENABLE_RFID_READ ENABLE=${value ? 1 : 0}`
     : `SAVE_VARIABLE VARIABLE=${variable} VALUE=${value ? 1 : 0}`
+
+// Valve Oil's vo_box_heat publishes when each Box's timed heat ends, in epoch seconds, at end_times[box - 1]. It
+// changes only when a timer starts or ends, so the card counts down itself. A missing object or entry means no timer.
+export const qidiBoxHeatEndTime = (heat: Record<string, any> | undefined, box: number): number | null => {
+  const end = Array.isArray(heat?.end_times) ? heat.end_times[box - 1] : null
+
+  return typeof end === 'number' && Number.isFinite(end) && end > 0 ? end : null
+}
+
+// The seconds left before a Box's timed heat ends, or null once it has ended.
+export const qidiBoxHeatLeft = (end: number | null, now: number): number | null => {
+  if (end == null) return null
+
+  const left = end - now / 1000
+
+  return left > 0 ? left : null
+}
+
+// Time left as whole hours and minutes, in the units of Fluidd's counters. Minutes round up, so the last minute
+// shows as 1m.
+export const qidiBoxFormatHeatLeft = (seconds: number): string => {
+  const minutes = Math.max(1, Math.ceil(seconds / 60))
+  const hours = Math.floor(minutes / 60)
+
+  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`
+}
