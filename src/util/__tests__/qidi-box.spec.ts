@@ -3,6 +3,9 @@ import {
   parseQidiFilamentDatabase,
   parseQidiFilamentList,
   qidiBoxFileTools,
+  qidiBoxFormatHeatLeft,
+  qidiBoxHeatEndTime,
+  qidiBoxHeatLeft,
   qidiBoxReloadGroups,
   qidiBoxRfidViaController,
   qidiBoxSettingGcode,
@@ -234,5 +237,40 @@ describe('qidiBoxSettingGcode', () => {
     ] as const) {
       expect(setting('auto_read_rfid', true, printer, [...available])).toBe('SAVE_VARIABLE VARIABLE=auto_read_rfid VALUE=1')
     }
+  })
+})
+
+describe('qidiBoxHeatEndTime', () => {
+  it("reads each Box's end time from vo_box_heat, Box 1 first", () => {
+    const heat = { end_times: [1700000000, null] }
+
+    expect(qidiBoxHeatEndTime(heat, 1)).toBe(1700000000)
+    expect(qidiBoxHeatEndTime(heat, 2)).toBeNull()
+    expect(qidiBoxHeatEndTime(heat, 3)).toBeNull()
+    expect(qidiBoxHeatEndTime(undefined, 1)).toBeNull()
+    expect(qidiBoxHeatEndTime({}, 1)).toBeNull()
+  })
+})
+
+describe('qidiBoxHeatLeft', () => {
+  it('counts down to the end time and stops there', () => {
+    expect(qidiBoxHeatLeft(1000, 400000)).toBe(600)
+    expect(qidiBoxHeatLeft(1000, 1000000)).toBeNull()
+    expect(qidiBoxHeatLeft(1000, 1200000)).toBeNull()
+    expect(qidiBoxHeatLeft(null, 0)).toBeNull()
+  })
+})
+
+describe('qidiBoxFormatHeatLeft', () => {
+  it.each([
+    [11520, '3h 12m'],
+    [3600, '1h 0m'],
+    [3599, '1h 0m'],
+    [3540, '59m'],
+    [61, '2m'],
+    [1, '1m'],
+    [86400, '24h 0m']
+  ])('shows %i seconds as %s', (seconds, text) => {
+    expect(qidiBoxFormatHeatLeft(seconds)).toBe(text)
   })
 })

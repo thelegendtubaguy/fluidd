@@ -45,6 +45,15 @@
           </v-icon>
           {{ climate.target }}°C
         </span>
+        <span
+          v-if="climate.heatLeft != null"
+          class="qidi-box-unit__climate"
+        >
+          <v-icon small>
+            $timer
+          </v-icon>
+          {{ $t('app.qidi_box.label.heat_left', { time: formatHeatLeft(climate.heatLeft) }) }}
+        </span>
       </template>
     </div>
 
@@ -105,7 +114,7 @@
 
 <script lang="ts">
 import { Component, Prop, Vue } from 'vue-property-decorator'
-import type { QidiBoxClimate, QidiBoxReloadGroups, QidiBoxSlot } from '@/util/qidi-box'
+import { qidiBoxFormatHeatLeft, type QidiBoxClimate, type QidiBoxReloadGroups, type QidiBoxSlot } from '@/util/qidi-box'
 import { qidiBoxFlowColumnWidth } from '@/util/qidi-box-flow'
 import QidiBoxSpool from './QidiBoxSpool.vue'
 
@@ -153,6 +162,10 @@ export default class QidiBoxUnit extends Vue {
   // Small spools put the label above instead.
   get labelInHole (): boolean {
     return this.spoolSize >= 40
+  }
+
+  formatHeatLeft (seconds: number): string {
+    return qidiBoxFormatHeatLeft(seconds)
   }
 
   slotTitle (slot: QidiBoxSlot): string {
