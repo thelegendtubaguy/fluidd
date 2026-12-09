@@ -12,6 +12,7 @@ import {
 } from '@/util/qidi-box'
 import {
   qidiBoxExternalAtToolhead,
+  qidiBoxExternalLoad,
   qidiBoxHubSensor,
   qidiBoxHubSlot,
   qidiBoxLastError,
@@ -19,6 +20,7 @@ import {
   qidiBoxStrandedRecovery,
   qidiBoxTask,
   qidiBoxTaskText,
+  qidiBoxWaitingForFilament,
   qidiBoxWarnings,
   type QidiBoxError,
   type QidiBoxStepText,
@@ -170,6 +172,17 @@ export const getters = {
       getters.getBoxCount > 0 &&
       !getters.getMappingLocked &&
       qidiBoxExternalAtToolhead(rootState.printer.printer)
+  },
+
+  getExternalLoad: (state, getters, rootState): boolean => {
+    return getters.getHasController &&
+      getters.getBoxCount > 0 &&
+      !getters.getMappingLocked &&
+      qidiBoxExternalLoad(rootState.printer.printer)
+  },
+
+  getWaitingForFilament: (state, getters, rootState): boolean => {
+    return qidiBoxWaitingForFilament(rootState.printer.printer)
   },
 
   // Like VO_RESET_TOOL_MAPPINGS, mappings change only while idle, so a paused print keeps its recovery state.

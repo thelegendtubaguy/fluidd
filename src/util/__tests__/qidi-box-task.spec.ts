@@ -1,6 +1,7 @@
 import { qidiBoxSlots } from '../qidi-box'
 import {
   qidiBoxExternalAtToolhead,
+  qidiBoxExternalLoad,
   qidiBoxHubSlot,
   qidiBoxLastError,
   qidiBoxLoadedSlot,
@@ -8,6 +9,7 @@ import {
   qidiBoxStrandedRecovery,
   qidiBoxTask,
   qidiBoxTaskText,
+  qidiBoxWaitingForFilament,
   qidiBoxWarnings
 } from '../qidi-box-task'
 
@@ -200,6 +202,37 @@ describe('qidiBoxStranded', () => {
     ['a print is paused', { hub: 0, printState: 'paused' }]
   ])('is not stranded when %s', (_, overrides) => {
     expect(qidiBoxStranded(printer(overrides))).toBe(false)
+  })
+})
+
+describe('qidiBoxExternalLoad', () => {
+  it('loads into an empty toolhead with the hub clear, whatever QIDI last loaded', () => {
+    expect(qidiBoxExternalLoad(printer({ hub: 1, toolhead: false, lastLoadSlot: 'slot1' }))).toBe(true)
+  })
+
+  it.each([
+    ['filament is at the hub', { hub: 0, toolhead: false }],
+    ['filament is at the toolhead', { hub: 1, toolhead: true }],
+    ['printing', { hub: 1, toolhead: false, printState: 'printing' }],
+    ['a print is paused', { hub: 1, toolhead: false, printState: 'paused' }]
+  ])('doesn\'t when %s', (_, overrides) => {
+    expect(qidiBoxExternalLoad(printer(overrides))).toBe(false)
+  })
+})
+
+describe('qidiBoxWaitingForFilament', () => {
+  it('waits while QIDI\'s external load is paused for filament the toolhead doesn\'t detect yet', () => {
+    const waiting = (step: string, toolhead: boolean) => qidiBoxWaitingForFilament(printer({
+      toolhead,
+      task: { flow_id: 6, current_queue: ['EXT_HEAT', 'EXT_BITE', 'EXT_LOAD', 'EXT_WIPE'], current_step: step, is_paused: true }
+    }))
+
+    expect(waiting('EXT_BITE', false)).toBe(true)
+    // The Smart 5's flow has no EXT_BITE; its EXT_LOAD waits.
+    expect(waiting('EXT_LOAD', false)).toBe(true)
+    expect(waiting('EXT_BITE', true)).toBe(false)
+    expect(waiting('EXT_WIPE', false)).toBe(false)
+    expect(qidiBoxWaitingForFilament(printer())).toBe(false)
   })
 })
 

@@ -54,7 +54,37 @@
       />
 
       <v-alert
-        v-if="flowPaused"
+        v-if="waitingForFilament"
+        text
+        dense
+        type="info"
+        class="mt-3 mb-0 qidi-box-card__failure"
+      >
+        <div class="font-weight-medium">
+          {{ $t('app.qidi_box.msg.waiting_filament') }}
+        </div>
+        <div class="text-body-2">
+          {{ $t('app.qidi_box.msg.waiting_filament_hint') }}
+        </div>
+        <div class="mt-2 qidi-box-card__failure-actions">
+          <app-btn
+            small
+            :disabled="flowCommandDisabled"
+            @click="sendFlowCommand('FLOW_STOP')"
+          >
+            <v-icon
+              small
+              left
+            >
+              $stop
+            </v-icon>
+            {{ $t('app.qidi_box.btn.stop') }}
+          </app-btn>
+        </div>
+      </v-alert>
+
+      <v-alert
+        v-else-if="flowPaused"
         text
         dense
         type="error"
@@ -498,6 +528,15 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
     return this.$typedGetters['qidiBox/getExternalUnload']
   }
 
+  get externalLoad (): boolean {
+    return this.$typedGetters['qidiBox/getExternalLoad']
+  }
+
+  // QIDI's external-spool load waits for filament pushed into the toolhead and retries by itself; only Stop applies.
+  get waitingForFilament (): boolean {
+    return this.$typedGetters['qidiBox/getWaitingForFilament']
+  }
+
   get mappingLocked (): boolean {
     return this.$typedGetters['qidiBox/getMappingLocked']
   }
@@ -710,9 +749,13 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
   // Filament at the inlet allows Eject and Load; the slot that last loaded, with filament at the hub, allows
   // Unload instead of Load. Filament stranded between the hub and the toolhead allows Unload and Eject even while a
   // failed flow is paused, for the slot at the hub when the card can tell, as Valve Oil refuses any other.
-  // The external spool has no Box controls, except Unload of filament at the toolhead while the hub is clear.
+  // The external spool has no Box controls, except Load into an empty toolhead and Unload of filament at the toolhead,
+  // each while the hub is clear.
   actionDisabled (action: number): boolean {
-    if (this.currentExternal) return action !== UNLOAD || !this.externalUnload
+    if (this.currentExternal) {
+      if (action === LOAD) return !this.externalLoad
+      return action !== UNLOAD || !this.externalUnload
+    }
     if (this.strandedRecovery && action !== LOAD && this.current.present) {
       return this.strandedSlot != null && this.strandedSlot !== this.current.index
     }
