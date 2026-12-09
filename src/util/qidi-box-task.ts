@@ -215,6 +215,24 @@ export const qidiBoxExternalAtToolhead = (printer: Record<string, any>): boolean
     !['printing', 'paused'].includes(printer.print_stats?.state)
 }
 
+// With a Box connected, the external spool loads into an empty toolhead while the hub sensor is clear, outside a
+// print. QIDI then runs its external-spool load whatever slot it last loaded: it heats, waits for the filament to be
+// pushed into the toolhead, and purges it at the chute.
+export const qidiBoxExternalLoad = (printer: Record<string, any>): boolean => {
+  const hub = qidiBoxHubSensor(printer)
+  return printer['filament_switch_sensor filament_switch_sensor']?.filament_detected === false &&
+    hub != null && hub !== 0 &&
+    !['printing', 'paused'].includes(printer.print_stats?.state)
+}
+
+// QIDI's external-spool load waits at EXT_BITE (EXT_LOAD on the Smart 5) until the toolhead sensor detects filament,
+// pausing the flow and retrying it by itself every 5 seconds.
+export const qidiBoxWaitingForFilament = (printer: Record<string, any>): boolean => {
+  const task = qidiBoxTask(printer)
+  return (task?.step === 'EXT_BITE' || task?.step === 'EXT_LOAD') &&
+    printer['filament_switch_sensor filament_switch_sensor']?.filament_detected === false
+}
+
 // Stranded filament can be unloaded or ejected while no flow runs or a failed flow is paused, unless the Box's
 // button is busy.
 export const qidiBoxStrandedRecovery = (printer: Record<string, any>): boolean => {

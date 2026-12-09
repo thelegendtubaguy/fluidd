@@ -1583,6 +1583,11 @@ app:
         This file doesn't say which filaments it uses, so every filament in
         its slicer project is listed. Any left without a slot keep the slot
         they were last mapped to.
+      waiting_filament: Waiting for filament at the toolhead
+      waiting_filament_hint: >-
+        Push the external spool's filament into the toolhead until the extruder
+        grips it. Loading carries on by itself once the toolhead sensor detects
+        it.
     tag:
       intro: >-
         Put what's on this spool on its RFID tag. The Box then sets the slot
