@@ -127,6 +127,7 @@ declare module 'vue' {
     VMain: typeof import('vuetify/lib')['VMain']
     VMenu: typeof import('vuetify/lib')['VMenu']
     VNavigationDrawer: typeof import('vuetify/lib')['VNavigationDrawer']
+    VoProbeOffsetNoticeDialog: typeof import('./src/components/common/VoProbeOffsetNoticeDialog.vue')['default']
     VOverlay: typeof import('vuetify/lib')['VOverlay']
     VProgressCircular: typeof import('vuetify/lib')['VProgressCircular']
     VProgressLinear: typeof import('vuetify/lib')['VProgressLinear']

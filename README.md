@@ -100,6 +100,10 @@ With [Valve Oil](https://github.com/thelegendtubaguy/valve-oil) installed, probl
 
 The banner can't be closed. It goes away by itself once the problem is fixed and the printer stops reporting it, and it's hidden while Klipper isn't ready.
 
+## Probe Z offset reset
+
+When [Valve Oil](https://github.com/thelegendtubaguy/valve-oil) sets the probe's Z offset back to QIDI's, a dialog covers every page until someone confirms it. It gives the old and new offsets, whether prints now come out closer to the bed or farther from it, and how much to change the print Z offset to print as before. Prints don't start until **I understand** is pressed, which closes the dialog in every open browser. It can't be closed any other way, and it's hidden while Klipper isn't ready.
+
 ## Valve Oil updates
 
 With a [Valve Oil](https://github.com/thelegendtubaguy/valve-oil) release that delivers QIDI firmware, the **Valve Oil** section of the Settings page shows what the printer runs and what's waiting to install, and installs it.
