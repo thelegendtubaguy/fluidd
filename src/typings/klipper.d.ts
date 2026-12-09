@@ -180,6 +180,8 @@ declare namespace Klipper {
       vo_bed_soak: VoBedSoakState;
 
       vo_probe_report: VoProbeReportState;
+
+      vo_probe_offset_notice: VoProbeOffsetNoticeState;
     }>
 
   export interface PrinterState extends PrinterStateBaseType {
@@ -706,6 +708,14 @@ declare namespace Klipper {
     mesh_max: [number, number] | null;
     probe_count: [number, number] | null;
     points: VoProbeReportPoint[];
+  }
+
+  // Valve Oil's reset of the probe Z offset to QIDI's, waiting for the operator to confirm it
+  export interface VoProbeOffsetNoticeState {
+    pending: boolean;
+    from: number | null;
+    to: number | null;
+    adjust: number | null;
   }
 
   export interface BeaconState {

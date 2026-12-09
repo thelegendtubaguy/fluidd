@@ -79,6 +79,7 @@
         <mmu-edit-ttg-map-dialog />
         <qidi-box-print-dialog />
         <afc-print-start-dialog />
+        <vo-probe-offset-notice-dialog />
       </template>
     </v-main>
 

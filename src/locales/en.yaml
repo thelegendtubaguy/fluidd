@@ -2060,6 +2060,24 @@ app:
       ok: Connected
       port_error: Couldn't create its network interface
       requesting_configuration: Joining
+  vo_probe_offset:
+    btn:
+      understand: I understand
+    msg:
+      acknowledge_failed: "It couldn't be confirmed: {error}"
+      blocked: Prints won't start until you confirm.
+      print_as_before: To print as before, change it by {adjust} mm.
+      print_offset: >-
+        From now on, set the Z offset only with the print Z offset, which the
+        printer saves between prints.
+      reset_closer: >-
+        Valve Oil set the probe's Z offset back to QIDI's {to} mm. It was {from}
+        mm, so prints now come out {distance} mm closer to the bed than before.
+      reset_farther: >-
+        Valve Oil set the probe's Z offset back to QIDI's {to} mm. It was {from}
+        mm, so prints now come out {distance} mm farther from the bed than
+        before.
+    title: Your probe Z offset was reset
   vo_valve_oil:
     board_build:
       patched: Valve Oil's build

@@ -11,6 +11,7 @@ import getFilePaths from '@/util/get-file-paths'
 import type { AppFileWithMeta } from '../files/types'
 import voPrinterWarnings from '@/util/vo-printer-warnings'
 import voProbeReportPoints from '@/util/vo-probe-report'
+import { voProbeOffsetNotice, type VoProbeOffsetNotice } from '@/util/vo-probe-offset-notice'
 
 const configHasDisconnectedMcu = (config: Record<string, any> | undefined, disconnectedMcuNames: Set<string>): boolean => (
   (
@@ -1105,6 +1106,14 @@ export const getters = {
    */
   getVoProbeReportPoints: (state): Klipper.VoProbeReportPoint[] => {
     return voProbeReportPoints(state.printer.vo_probe_report)
+  },
+
+  /**
+   * Valve Oil's reset of the probe Z offset while it waits to be confirmed,
+   * from vo_probe_offset_notice; null when absent or confirmed.
+   */
+  getVoProbeOffsetNotice: (state): VoProbeOffsetNotice | null => {
+    return voProbeOffsetNotice(state.printer.vo_probe_offset_notice)
   },
 
   getKlipperWarnings: (state) => {
