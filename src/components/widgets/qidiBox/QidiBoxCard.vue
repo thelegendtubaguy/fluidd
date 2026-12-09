@@ -216,6 +216,7 @@
 
         <div class="mt-3 qidi-box-card__controls">
           <app-btn
+            v-if="loadShown"
             small
             :disabled="actionDisabled(load)"
             @click="sendAction(load)"
@@ -428,6 +429,17 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
 
   get currentExternal (): boolean {
     return this.current.index === QIDI_BOX_EXTERNAL_SLOT
+  }
+
+  // QIDI's Box load ignores Use QIDI Box (enable_box), so with the Box off, as when its tube is taken off for the
+  // external spool, a Box slot's Load fed the slot's filament out of the hub. Valve Oil refuses that load; the card
+  // hides it. Unload and Eject stay for a slot loaded before the Box was turned off.
+  get boxEnabled (): boolean {
+    return this.$typedGetters['qidiBox/getEnabled']
+  }
+
+  get loadShown (): boolean {
+    return this.currentExternal || this.boxEnabled
   }
 
   get toolMap (): Record<number, number> {
@@ -708,7 +720,7 @@ export default class QidiBoxCard extends Mixins(StateMixin, QidiBoxMixin) {
 
     const loaded = this.hub === 0 && this.lastLoadSlot === this.current.index
 
-    if (action === LOAD) return loaded
+    if (action === LOAD) return loaded || !this.boxEnabled
     if (action === UNLOAD) return !loaded
 
     return false
