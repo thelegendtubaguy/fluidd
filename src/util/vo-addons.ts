@@ -1,6 +1,6 @@
 // Client for Valve Oil's add-ons service (vo-addons), which the nginx serving Fluidd on the printer
-// exposes at /vo-addons/api. nginx authorizes each request through Moonraker, so requests carry
-// Fluidd's Moonraker access token when there is one.
+// exposes at /vo-addons/api, and for its filament library at /vo-filaments/api. nginx authorizes each
+// request through Moonraker, so requests carry Fluidd's Moonraker access token when there is one.
 
 export type VoAddonState = 'not_installed' | 'installed' | 'update_available' | 'foreign'
 
@@ -116,10 +116,15 @@ const text = (value: unknown): string => typeof value === 'string' ? value : ''
 const optionalText = (value: unknown): string | null => typeof value === 'string' && value !== '' ? value : null
 
 /**
- * The add-ons API base, on the nginx that served this Fluidd. Only used while Fluidd talks to that same
- * printer's Moonraker, so the access token and the add-ons shown both belong to the printer in use.
+ * A Valve Oil service's API base, such as /vo-addons/api, on the nginx that served this Fluidd. Only used
+ * while Fluidd talks to that same printer's Moonraker, so the access token and what the service shows both
+ * belong to the printer in use.
  */
-export const voAddonsApiBase = (apiUrl: string, location: Pick<Location, 'origin' | 'hostname'>): string | null => {
+export const voServiceApiBase = (
+  service: 'vo-addons' | 'vo-filaments',
+  apiUrl: string,
+  location: Pick<Location, 'origin' | 'hostname'>
+): string | null => {
   if (!apiUrl) {
     return null
   }
@@ -132,8 +137,13 @@ export const voAddonsApiBase = (apiUrl: string, location: Pick<Location, 'origin
     return null
   }
 
-  return `${location.origin}/vo-addons/api`
+  return `${location.origin}/${service}/api`
 }
+
+/** The add-ons API base, on the nginx that served this Fluidd. */
+export const voAddonsApiBase = (apiUrl: string, location: Pick<Location, 'origin' | 'hostname'>): string | null => (
+  voServiceApiBase('vo-addons', apiUrl, location)
+)
 
 const parseService = (value: unknown): VoAddonService | null => {
   if (!isRecord(value)) {
@@ -388,9 +398,10 @@ export interface VoAddonsRequestOptions {
 }
 
 /**
- * Calls the add-ons API and returns its JSON body. Throws VoAddonsRequestError with the server's
- * error text on an error status, and with status 0 when the printer can't be reached or doesn't answer
- * with JSON. POSTs carry the header and body the service requires of them.
+ * Calls the add-ons API, or another Valve Oil service's API, and returns its JSON body. Throws
+ * VoAddonsRequestError with the server's error text on an error status, and with status 0 when the
+ * printer can't be reached or doesn't answer with JSON. POSTs carry the header and body the add-ons
+ * service requires of them.
  */
 export const voAddonsRequest = async (base: string, path: string, options: VoAddonsRequestOptions = {}): Promise<unknown> => {
   const method = options.method ?? 'GET'

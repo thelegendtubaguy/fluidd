@@ -8,6 +8,7 @@ import {
   voAddonsRequest,
   VoAddonsRequestError,
   voServerUrlValid,
+  voServiceApiBase,
   voZerotierNetworkIdValid
 } from '../vo-addons'
 
@@ -50,6 +51,19 @@ describe('voAddonsApiBase', () => {
     ['an invalid address', 'not a url']
   ])('is unavailable when Fluidd talks to %s', (_, apiUrl) => {
     expect(voAddonsApiBase(apiUrl, location)).toBeNull()
+  })
+})
+
+describe('voServiceApiBase', () => {
+  const location = { origin: 'http://192.168.1.166', hostname: '192.168.1.166' }
+
+  it('serves the filament library from the nginx that served Fluidd', () => {
+    expect(voServiceApiBase('vo-filaments', 'http://192.168.1.166:7125', location))
+      .toBe('http://192.168.1.166/vo-filaments/api')
+  })
+
+  it('is unavailable when Fluidd talks to another printer', () => {
+    expect(voServiceApiBase('vo-filaments', 'http://192.168.1.200', location)).toBeNull()
   })
 })
 
