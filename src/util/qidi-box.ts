@@ -20,7 +20,7 @@ export interface QidiBoxSlot {
 // QIDI's officiall_filas_list.cfg: [filaN] filament entries, [colordict] and [vendor_list] ID maps.
 export type QidiFilamentList = Record<string, Record<string, string>>
 
-// An entry of the firmware filament database (01.01.07.01 filament-0.4.json), keyed by its QF filament ID.
+// A filament of Valve Oil's filament library, from its list in the shape of QIDI's filament-0.4.json.
 export interface QidiFilament {
   id: string;
   name: string;

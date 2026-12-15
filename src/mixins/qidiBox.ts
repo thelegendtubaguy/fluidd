@@ -1,12 +1,15 @@
 import { Component, Mixins } from 'vue-property-decorator'
 import { consola } from 'consola'
 import FilesMixin from './files'
+import { getAccessToken } from '@/store/socket/actions'
 import { parseQidiFilamentDatabase, parseQidiFilamentList } from '@/util/qidi-box'
+import { voAddonsRequest, voServiceApiBase } from '@/util/vo-addons'
 
 @Component
 export default class QidiBoxMixin extends Mixins(FilesMixin) {
-  // Firmware before 01.01.07.01 resolves slot filaments only through officiall_filas_list.cfg; 01.01.07.01 lists
-  // its filaments in the firmware database, which the installer links into the config root as qidi_filament_config.
+  // Firmware before 01.01.07.01 resolves slot filaments only through officiall_filas_list.cfg. From 01.01.07.01,
+  // Valve Oil's filament library gives QIDI's Box code its filaments, and its service serves them in the shape of
+  // QIDI's filament-0.4.json.
   async loadQidiBoxFilaments () {
     if (this.$typedState.qidiBox.filamentList == null) {
       try {
@@ -22,14 +25,26 @@ export default class QidiBoxMixin extends Mixins(FilesMixin) {
     }
 
     if (this.$typedState.qidiBox.filamentDatabase == null && this.$typedGetters['qidiBox/getHasController']) {
-      try {
-        const response = await this.serverFilesGet<unknown>('config/qidi_filament_config/filament-0.4.json')
-        const filaments = parseQidiFilamentDatabase(response.data)
+      const base = voServiceApiBase('vo-filaments', this.$typedState.config.apiUrl, window.location)
 
-        // Invalid JSON arrives as the raw text and lists nothing.
+      if (!base) {
+        return
+      }
+
+      try {
+        let token: string | null = null
+
+        try {
+          token = await getAccessToken(this.$typedGetters['config/getTokenKeys'])
+        } catch {
+          token = null
+        }
+
+        const filaments = parseQidiFilamentDatabase(await voAddonsRequest(base, '/qidi.json', { token }))
+
         this.$typedCommit('qidiBox/setFilamentDatabase', filaments.length ? filaments : null)
       } catch (error) {
-        consola.debug('[QidiBox] filament database unavailable', error)
+        consola.debug('[QidiBox] filament library unavailable', error)
       }
     }
   }
