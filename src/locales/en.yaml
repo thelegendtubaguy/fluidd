@@ -1998,6 +1998,16 @@ app:
       ok: Connected
       port_error: Couldn't create its network interface
       requesting_configuration: Joining
+  vo_fluidd_removal:
+    btn:
+      file_issue: File an issue
+      open_valve_oil_ui: Open Valve Oil UI
+    msg:
+      removal: >-
+        An upcoming Valve Oil update will remove Fluidd, and Valve Oil UI will
+        be the only web interface. If there's something you still need Fluidd
+        for, please file an issue.
+    title: Fluidd is going away
   vo_probe_offset:
     btn:
       understand: I understand

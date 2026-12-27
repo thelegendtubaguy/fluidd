@@ -44,6 +44,7 @@
 
     <v-main :style="customBackgroundImageStyle">
       <app-vo-warning-banner />
+      <app-vo-fluidd-removal-banner />
 
       <v-container
         v-if="socketReady"
