@@ -58,6 +58,7 @@ declare module 'vue' {
     AppUpDownBtnGroup: typeof import('./src/components/ui/AppUpDownBtnGroup.vue')['default']
     AppUploadAndPrintBtn: typeof import('./src/components/layout/AppUploadAndPrintBtn.vue')['default']
     AppUserMenu: typeof import('./src/components/layout/AppUserMenu.vue')['default']
+    AppVoFluiddRemovalBanner: typeof import('./src/components/layout/AppVoFluiddRemovalBanner.vue')['default']
     AppVoWarningBanner: typeof import('./src/components/layout/AppVoWarningBanner.vue')['default']
     AppWarnings: typeof import('./src/components/common/AppWarnings.vue')['default']
     BedScrewsAdjustDialog: typeof import('./src/components/common/BedScrewsAdjustDialog.vue')['default']
